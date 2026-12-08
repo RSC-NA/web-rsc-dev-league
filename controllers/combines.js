@@ -904,11 +904,13 @@ router.get('/combines/cup', (req, res) => {
 		for ( let i = 0; i < results.length; ++i ) {
 			const p = results[i];
 			p.current_tier = getTierFromMMR(p.current_mmr);
-			leaderboards[p.tier][p.rsc_id] = p;
+			if ( p.tier in leaderboards ) {
+				leaderboards[p.tier][p.rsc_id] = p;
 
-			if ( req.session.discord_id && p.discord_id === req.session.discord_id ) {
-				p.place = Object.keys(leaderboards[p.tier]).length;
-				my_rank = p;
+				if ( req.session.discord_id && p.discord_id === req.session.discord_id ) {
+					p.place = Object.keys(leaderboards[p.tier]).length;
+					my_rank = p;
+				}
 			}
 		}
 
