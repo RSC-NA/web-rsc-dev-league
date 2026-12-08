@@ -59,20 +59,10 @@
 						if ( game_count !== local_game_count ) {
 							if ( DevLeague.game_count > 0 && game_count === 0 ) {
 								DevLeague.game_count = game_count;
-								// console.log('top:', {
-								// 	'DevLeague.game_count': DevLeague.game_count,
-								// 	'game_count': game_count,
-								// 	'local_game_count': local_game_count,
-								// });
 								setTimeout(DevLeague.playBoop, 100);
 							} else if ( game_count !== DevLeague.game_count ) {
 								DevLeague.game_count = game_count;
 								if ( game_count === 0 ) {
-									// console.log('mid:', {
-									// 	'DevLeague.game_count': DevLeague.game_count,
-									// 	'game_count': game_count,
-									// 	'local_game_count': local_game_count,
-									// });
 									setTimeout(DevLeague.playBoop, 100);
 								}
 							}
@@ -80,71 +70,28 @@
 						} else if ( DevLeague.game_count !== game_count ) {
 							DevLeague.game_count = game_count;
 							if ( game_count === 0 ) {
-								// console.log('bottom:', {
-								// 	'DevLeague.game_count': DevLeague.game_count,
-								// 	'game_count': game_count,
-								// 	'local_game_count': local_game_count,
-								// });
 								setTimeout(DevLeague.playBoop, 100);
 							}
 							localStorage.setItem('Dev.game-count', DevLeague.game_count);
 						}
 						
-						// let team_ready = <%- team_ready ? team_ready : 0; %>;
-						// let ready_room = parseInt(localStorage.getItem('Dev.ready-room') ?? 0);
-						//
-						// if ( team_ready !== ready_room ) {
-						// 	ready_room = team_ready;
-						// 	DevLeague.ready_room = ready_room;
-						// 	localStorage.setItem('Dev.ready-room', DevLeague.ready_room);
-						// }
-
 						let team_avail = <%- team_avail ? team_avail : 0; %>;
 						let waiting_room = parseInt(localStorage.getItem('Dev.waiting-room') ?? 0);
-						// console.log(
-						// 	'READY => ', team_ready, ready_room, 
-						// 	'WAITING => ', team_avail, waiting_room, team_avail !== waiting_room
-						// );
 						if ( team_avail !== waiting_room ) {
 							waiting_room = team_avail;
 							DevLeague.waiting_room = waiting_room;
 							localStorage.setItem('Dev.waiting-room', DevLeague.waiting_room);
 						}
 
-						// console.log('LOAD THRESHOLD', DevLeague.threshold, team_avail, DevLeague.threshold < team_avail, 'WAITING_ROOM =>', waiting_room);
 						if ( waiting_room && DevLeague.threshold < waiting_room ) {
-							// DevLeague.threshold = waiting_room + 1;
-							// localStorage.setItem('Dev.threshold', DevLeague.threshold);
 							setTimeout(DevLeague.playReady, 100);
 						} else if ( DevLeague.threshold > 10 && waiting_room < 10 ) {
 							DevLeague.threshold = 10;
 							localStorage.setItem('Dev.threshold', DevLeague.threshold);
 						}
 
-						// console.log({
-						// 	team_ready: team_ready,
-						// 	ready_room: ready_room,
-						// 	team_avail: team_avail,
-						// 	waiting_room: waiting_room,
-						// 	Dev_thresh: DevLeague.threshold,
-						// });
 					}
 
-					// function check_lobbies() {
-					// 	if ( DevLeague.threshold < <%- team_avail; %> ) {
-					// 		console.log('play', DevLeague.threshold, <%- team_avail; %>);
-					// 		setTimeout(DevLeague.playReady, 100);
-					// 	}
-					//
-					// 	if ( <%- include_games %> && <%- game_count === 0; %> ) {
-					// 		if ( DevLeague.game_count > 0 ) {
-					// 			DevLeague.game_count = 0;
-					// 			setTimeout(DevLeague.playBoop, 100);
-					// 		}
-					// 	} else if ( <%- game_count; %> && DevLeague.game_count !== <%- game_count; %> ) {
-					// 		DevLeague.game_count = <%- game_count; %>;
-					// 	}
-combines					// }
 					<% 
 						if ( htmx ) {
 					%>
