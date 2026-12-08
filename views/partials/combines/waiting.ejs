@@ -42,19 +42,21 @@
 				hx-swap="outerHTML"
 			>
 				<script type="text/javascript">
-					if ( DevLeague.threshold < <%- team_avail; %> ) {
-						console.log('play', DevLeague.threshold, <%- team_avail; %>);
-						setTimeout(DevLeague.playReady, 100);
-					}
-
-					if ( <%- include_games %> && <%- game_count === 0; %> ) {
-						if ( DevLeague.game_count > 0 ) {
-							DevLeague.game_count = 0;
-							setTimeout(DevLeague.playBoop, 100);
+					setTimeout(function() {
+						if ( DevLeague.threshold < <%- team_avail; %> ) {
+							console.log('play', DevLeague.threshold, <%- team_avail; %>);
+							setTimeout(DevLeague.playReady, 100);
 						}
-					} else if ( <%- game_count; %> && DevLeague.game_count !== <%- game_count; %> ) {
-						DevLeague.game_count = <%- game_count; %>;
-					}
+
+						if ( <%- include_games %> && <%- game_count === 0; %> ) {
+							if ( DevLeague.game_count > 0 ) {
+								DevLeague.game_count = 0;
+								setTimeout(DevLeague.playBoop, 100);
+							}
+						} else if ( <%- game_count; %> && DevLeague.game_count !== <%- game_count; %> ) {
+							DevLeague.game_count = <%- game_count; %>;
+						}
+					}, 100);
 					// <%- include_games ?? 'not passed'; %>, <%- game_count ?? 'not passed'; %> 
 
 					// run our init script to handle library initialization for any content returned
