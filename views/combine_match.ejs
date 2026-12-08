@@ -734,7 +734,7 @@
 											<%= p.start_mmr; %>
 										</td>
 										<td class="text-end <%= mmr_class; %>">
-											<%= mmr_delta > 0 ? `+${mmr_delta}` : mmr_delta; %>
+											<%- mmr_delta > 0 ? `+${mmr_delta}` : mmr_delta; %>
 										</td>
 										<td class="text-end font-<%= mmr_class; %>">
 											<%= p.end_mmr; %>
@@ -952,7 +952,7 @@
 											<%= p.start_mmr; %>
 										</td>
 										<td class="text-end <%= mmr_class; %>">
-											<%= mmr_delta > 0 ? `+${mmr_delta}` : mmr_delta; %>
+											<%- mmr_delta > 0 ? `+${mmr_delta}` : mmr_delta; %>
 										</td>
 										<td class="text-end font-<%= mmr_class; %>">
 											<%= p.end_mmr; %>
