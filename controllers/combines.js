@@ -886,6 +886,7 @@ router.get('/combines/cup', (req, res) => {
 	`;
 
 	const leaderboards = {
+		'Legend': [],
 		'Premier': [],
 		'Master': [],
 		'Elite': [],
