@@ -2087,6 +2087,8 @@ router.get(['/process/waiting', '/process/waiting/:league'], (req, res) => {
 							0;
 						p.mmr_delta = s.current_mmr - p.effective_mmr;
 
+						p.cur_tier = getTierFromMMR(p.current_mmr);
+
 						if ( s.active ) {
 							signups.active[s.rsc_id] = p;
 						} else {
