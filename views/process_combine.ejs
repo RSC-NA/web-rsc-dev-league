@@ -253,6 +253,7 @@
 								<i class="fas fa-user-minus text-warning"></i>
 							</th>
 							<th class="text-center">MMR</th>
+							<th class="text-center">Tier</th>
 							<th class="text-center">&Delta;</th>
 							<th>Player</th>
 							<th class="text-center">Record</th>
@@ -316,6 +317,9 @@
 									<span class="d-none d-md-inline"><%- n; %>. </span>
 									<%= p.current_mmr; %>
 								</span>
+							</td>
+							<td class="text-center bg-<%- p.cur_tier; %> align-middle fs-4">
+								<span class=""><%= p.cur_tier; %></span>
 							</td>
 							<td class="text-center">
 								<span 

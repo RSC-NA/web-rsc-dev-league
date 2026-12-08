@@ -97,6 +97,7 @@
 							<tr class="border border-primary">
 								<th></th>
 								<th class="text-center">MMR</th>
+								<th class="text-center">Tier</th>
 								<th class="text-center">&Delta;</th>
 								<th>Player</th>
 								<th class="text-center">Record</th>
@@ -167,6 +168,9 @@
 									<span class="text-primary fw-bold">
 										<%= p.current_mmr; %>
 									</span>
+								</td>
+								<td class="text-center bg-<%- p.cur_tier; %> align-middle fs-4">
+									<span class=""><%= p.cur_tier; %></span>
 								</td>
 								<td class="text-center">
 									<span 

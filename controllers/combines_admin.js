@@ -1866,6 +1866,8 @@ router.get('/process', (req, res) => {
 							0;
 						p.mmr_delta = s.current_mmr - p.effective_mmr;
 
+						p.cur_tier = getTierFromMMR(p.current_mmr);
+
 						if ( s.active ) {
 							signups.active[s.rsc_id] = p;
 						} else {
@@ -2193,6 +2195,7 @@ router.get('/manage', (req, res) => {
 		// hardcoded tier names so we can get correct sort order.
 		const tiers = {
 			'all': 0,
+			'Legend': 0,
 			'Premier': 0,
 			'Master': 0,
 			'Elite': 0,
