@@ -1895,6 +1895,7 @@ router.get('/process', (req, res) => {
 				res.render('process_combine', {
 					signups: signups,
 					games: games,
+					htmx: false,
 					getTierFromMMR: getTierFromMMR,
 					delay: 10,
 				});
@@ -2099,6 +2100,7 @@ router.get(['/process/waiting', '/process/waiting/:league'], (req, res) => {
 				console.log(Object.keys(signups.waiting).length)
 				res.render('partials/combines/waiting', {
 					league: league,
+					htmx: true,
 					waiting_room: signups.waiting,
 					getTierFromMMR: getTierFromMMR,
 					delay: last != Object.keys(signups.waiting).length ? 10 : delay + 20, 

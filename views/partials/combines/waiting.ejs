@@ -42,26 +42,41 @@
 				hx-swap="outerHTML"
 			>
 				<script type="text/javascript">
+					function check_lobbies() {
+						if ( DevLeague.threshold < <%- team_avail; %> ) {
+							console.log('play', DevLeague.threshold, <%- team_avail; %>);
+							setTimeout(DevLeague.playReady, 100);
+						}
+
+						if ( <%- include_games %> && <%- game_count === 0; %> ) {
+							if ( DevLeague.game_count > 0 ) {
+								DevLeague.game_count = 0;
+								setTimeout(DevLeague.playBoop, 100);
+							}
+						} else if ( <%- game_count; %> && DevLeague.game_count !== <%- game_count; %> ) {
+							DevLeague.game_count = <%- game_count; %>;
+						}
+					}
+					<% 
+						if ( htmx ) {
+					%>
+					function htmx_check_lobbies() {
+						initialize_devleague();
+						check_lobbies();
+					}
+					setTimeout(htmx_check_lobbies, 100);
+					<%
+						} else {
+					%>
+					// non-htmx event handler
 					document.addEventListener('DOMContentLoaded', function() {
-						setTimeout(function() {
-							if ( DevLeague.threshold < <%- team_avail; %> ) {
-								console.log('play', DevLeague.threshold, <%- team_avail; %>);
-								setTimeout(DevLeague.playReady, 100);
-							}
+						initialize_devleague();
+						check_lobbies();
+					});
+					<%
+						}
+					%>
 
-							if ( <%- include_games %> && <%- game_count === 0; %> ) {
-								if ( DevLeague.game_count > 0 ) {
-									DevLeague.game_count = 0;
-									setTimeout(DevLeague.playBoop, 100);
-								}
-							} else if ( <%- game_count; %> && DevLeague.game_count !== <%- game_count; %> ) {
-								DevLeague.game_count = <%- game_count; %>;
-							}
-						}, 100);
-
-						// run our init script to handle library initialization for any content returned
-						setTimeout(initialize_devleague, 10);
-					})
 				</script>
 				<h4 class="d-flex justify-content-between align-items-center mb-3 mt-4 mt-0 mt-md-0">
 					<span class="text-muted d-none d-md-inline">Waiting</span>
