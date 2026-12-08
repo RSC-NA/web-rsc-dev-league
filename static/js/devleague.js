@@ -57,7 +57,7 @@ const DevLeague = {
 		var audio = new Audio('/sounds/match_ready.mp3');
 		audio.play();
 		DevLeague.threshold = DevLeague.waiting_room;
-		if ( DevLeague.waiting_room === 0 ) {
+		if ( DevLeague.waiting_room < 10 ) {
 			DevLeague.threshold = 10;
 		}
 		localStorage.setItem('Dev.threshold', DevLeague.threshold);
