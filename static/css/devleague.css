@@ -200,11 +200,11 @@ li.today.holiday {
 .bg-E { background-color: rgba(var(--challenger), var(--bs-bg-opacity)) !important; color: #000; font-weight: bold; }
 .bg-F { background-color: rgba(var(--amateur), var(--bs-bg-opacity)) !important; color: #000; font-weight: bold; }
 
-.bg-Legend { background-color: rgba(var(--legend), var(--bs-bg-opacity)) !important; font-weight: bold; }
-.bg-Premier { background-color: rgba(var(--premier), var(--bs-bg-opacity)) !important; font-weight: bold; }
+.bg-Legend { background-color: rgba(var(--legend), var(--bs-bg-opacity)) !important; color: #9a1fc7; font-weight: bold; }
+.bg-Premier { background-color: rgba(var(--premier), var(--bs-bg-opacity)) !important; color: var(--bs-white); font-weight: bold; }
 .bg-Master { background-color: rgba(var(--master), var(--bs-bg-opacity)) !important; font-weight: bold; }
 .bg-Elite { background-color: rgba(var(--elite), var(--bs-bg-opacity)) !important; font-weight: bold; }
-.bg-Veteran { background-color: rgba(var(--veteran), var(--bs-bg-opacity)) !important; color: #000; font-weight: bold; }
+.bg-Veteran { background-color: rgba(var(--veteran), var(--bs-bg-opacity)) !important; color: var(--bs-dark); font-weight: bold; }
 .bg-Rival { background-color: rgba(var(--rival), var(--bs-bg-opacity)) !important; color: #000; font-weight: bold; }
 .bg-Challenger { background-color: rgba(var(--challenger), var(--bs-bg-opacity)) !important; color: #000; font-weight: bold; }
 .bg-Prospect { background-color: rgba(var(--prospect), var(--bs-bg-opacity)) !important; font-weight: bold; }
