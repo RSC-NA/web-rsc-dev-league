@@ -147,8 +147,20 @@
 						in the waiting room for the next session (15-30 minutes).
 					</p>
 
+					<div id="generating_indicator" class="text-center htmx-indicator"> 
+						<img
+							src="/images/bars.svg"
+							title="Generating indicator"
+							alt="Generating indicator"
+						> Generating... 
+					</div> 
+
 					<div class="text-center">
-						<a href="/combines/generate" class="btn btn-success btn-lg">
+						<a
+							href="/combines/generate"
+							class="btn btn-success btn-lg"
+							onclick="return can_generate();""
+						>
 							<div class="spinner-grow spinner-grow-sm text-warning" style="" role="status">
 								<span class="visually-hidden">Ready!</span>
 							</div>
