@@ -39,8 +39,17 @@
 	}
 
 	const has_scored = (match.reported_rsc_id && match.confirmed_rsc_id) ? true : false;
+	const has_completed = has_scored && match.completed ? true : false;
 	const can_report = CAN_ADMIN || user.rsc_id in lobby ? true : false;
 	const combine_player = user.rsc_id in lobby ? lobby[user.rsc_id] : {};
+	let can_complete = false;
+	if ( has_scored && ! has_completed ) {
+		if ( CAN_ADMIN ){
+			can_complete = true;
+		} else if ( user.rsc_id === match.reported_rsc_id || user.rsc_id === match.confirmed_rsc_id ) {
+			can_complete = true;
+		}
+	}
 
 	const teamOneMmr = match.home_mmr;
 	const teamTwoMmr = match.away_mmr;
@@ -71,9 +80,9 @@
 		const params = Object.fromEntries(new URLSearchParams(window.location.search).entries());
 		if ( params ) {
 			if ( 'finished' in params ) {
-				setTimeout(function() { window.location.href = window.location.origin; }, 2000);
+				setTimeout(function() { window.location.href = window.location.origin; }, 10000);
 			} else if ( 'reported'  in params ) {
-				setTimeout(function() { window.location.href = window.location.origin + window.location.pathname; }, 5000);
+				setTimeout(function() { window.location.href = window.location.origin + window.location.pathname; }, 10000);
 			}
 		}
 	}
@@ -295,7 +304,12 @@
 
 		<%
 			if ( error ) {		
+				const err_labels = {
+					'already-complete': 'Match is finalized',
+				};
+
 				const errors = {
+					'already-complete': "This match has already been finalized.",
 					'InvalidScore': 'You have entered a score that is impossible.',
 					'NotInLobby': 'You are not a participant of this lobby. You cannot report this score.',
 					'ScoreReportMismatch': 'You have reported a score that is different from what the other team has reported.',
@@ -312,7 +326,7 @@
 					</div>
 					<div class="flex-fill">
 						<div class="h4 alert-heading">
-							<%= error; %>
+							<%= error in err_labels ? err_labels[error] : error; %>
 						</div>
 						<hr>
 						<p class="lead">
@@ -332,7 +346,7 @@
 		%>
 
 		<%
-			if ( success || match.completed ) {
+			if ( success || match.completed || can_complete ) {
 				let alert_class = 'alert-success';
 				let alert_title = 'The Grind Continues!';
 				let message = 'Thank you for reporting the score. Please return to <a href="/">https://devleague.rscna.com</a> to check in for the next series.';
@@ -340,6 +354,12 @@
 					alert_class = 'alert-warning';
 					alert_title = 'Waiting For Verification';
 					message = 'Thank you for reporting the score. <strong>When the opposing team also reports the score, you will be able to check in for the next series.</strong><br><br>You will <strong>NOT</strong> be able to check in for another series until your opponent has verified.';
+				} 
+
+				if ( can_complete ) {
+					alert_class = 'alert-info';
+					alert_title = 'WAIT! Verify scores and finalize the match';
+					message = 'Both sides have reported the score, but the match is not marked as complete unless you click the <strong>Finalize Match</strong> button (below).<br><br>If the scores are incorrect, please report this in the channel and <b>DO NOT</b> click the button.';
 				}
 		%>
 		<div class="row">
@@ -356,8 +376,24 @@
 						</div>
 						<hr>
 						<p class="lead">
-							<%= message; %>
+							<%- message; %>
 						</p>
+						<%
+							if ( can_complete ) {
+						%>
+						<div class="text-center">
+							<form action="/complete/<%= match.id %>" method="post">
+								<button
+									class="btn btn-primary fw-bolder btn-lg"
+									type="submit"
+									name="complete"
+									value="complete"
+								>Finalize Match</button>
+							</form>
+						</div>
+						<%
+							}
+						%>
 					</div>
 				</div>
 			</div>
@@ -453,8 +489,10 @@
 			</div>
 		</div>
 		<%
-			} // end of admin controls
+			// end of admin controls
+			}
 		%>
+
 
 		<%
 			if ( ! match.cancelled ) {

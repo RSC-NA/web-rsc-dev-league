@@ -669,18 +669,17 @@ router.post(['/combine/:match_id', '/combine/:match_id/:league'], async (req, re
 			}
 		}
 
-		const completed = match.confirmed_rsc_id ? 1 : 0;
+		const completed = 0; //match.confirmed_rsc_id ? 1 : 0;
 		
 		const report_query = `
 			UPDATE combine_matches 
 			SET 
 				home_wins = ?, 
 				away_wins = ?, 
-				reported_rsc_id = ?,
-				completed = ?
+				reported_rsc_id = ?
 			WHERE id = ?
 		`;
-		await db.execute(report_query, [home_wins, away_wins, my_rsc_id, completed, match_id]);
+		await db.execute(report_query, [home_wins, away_wins, my_rsc_id, match_id]);
 
 		if ( completed ) {	
 			const delta = await update_mmrs(db, match, res.locals.combines.k_factor,league, SEASON);
@@ -724,18 +723,17 @@ router.post(['/combine/:match_id', '/combine/:match_id/:league'], async (req, re
 			}
 		}
 
-		const completed = match.reported_rsc_id ? 1 : 0;
+		const completed = 0; //match.reported_rsc_id ? 1 : 0;
 		
 		const report_query = `
 			UPDATE combine_matches 
 			SET 
 				home_wins = ?, 
 				away_wins = ?, 
-				confirmed_rsc_id = ?,
-				completed = ?
+				confirmed_rsc_id = ?
 			WHERE id = ?
 		`;
-		await db.execute(report_query, [home_wins, away_wins, my_rsc_id, completed, match_id]);
+		await db.execute(report_query, [home_wins, away_wins, my_rsc_id, match_id]);
 
 		if ( completed ) {	
 			const delta = await update_mmrs(db, match, res.locals.combines.k_factor, league, SEASON);
@@ -774,6 +772,156 @@ router.post(['/combine/:match_id', '/combine/:match_id/:league'], async (req, re
 	);
 	res.redirect(`/combine/${match_id}/${league}?error=AlreadyReported`);
 });
+
+
+router.post(['/complete/:match_id', '/complete/:match_id/:league'], async (req, res, next) => {
+	if ( ! req.session.user_id ) {
+		return res.redirect('/');
+	}
+
+	let IS_ADMIN = false;
+	if ( req.session.is_admin || req.session.is_combines_admin ) {
+		IS_ADMIN = true;
+	}
+
+	const match_id = req.params.match_id;
+
+	const actor = {
+		nickname: res.locals.user.nickname,
+		discord_id: res.locals.user.discord_id,
+	};
+
+	const league = req.params.league ? parseInt(req.params.league) : 3;
+	const SEASON = league === 3 ? res.locals.combines.season : res.locals.combines_2s.season;
+
+	const my_rsc_id = res.locals.user.rsc_id;
+	console.log('------------------- RSC_ID --------------------');
+	console.log(my_rsc_id);
+	console.log(res.locals.user);
+	console.log('------------------- RSC_ID --------------------');
+
+	const db = await mysqlP.createPool({
+		host: process.env.DB_HOST,
+		user: process.env.DB_USER,
+		password: process.env.DB_PASS,
+		port: process.env.DB_PORT,
+		database: process.env.DB_SCHEMA,
+		waitForConnections: true,
+		connectionLimit: 10,
+		queueLimit: 0
+	});
+
+	let authorized_where = ' AND (reported_rsc_id = ? OR confirmed_rsc_id = ?)';
+	let query_params = [match_id, my_rsc_id, my_rsc_id];
+	if ( IS_ADMIN ) {
+		authorized_where = '';
+		query_params = [match_id];
+	}
+
+	const match_query = `
+		SELECT 
+			id, match_dtg, season, match_day, lobby_user, lobby_pass, home_mmr, away_mmr,
+			home_wins, away_wins, reported_rsc_id, confirmed_rsc_id, 
+			completed, cancelled
+		FROM 
+			combine_matches 
+		WHERE id = ? ${authorized_where}
+	`;
+	console.log(match_query.replaysql(query_params), query_params);
+	const [match_results] = await db.execute(match_query, query_params);
+
+	let match = {};
+	if ( match_results && match_results.length ) {
+		match = match_results[0];
+		match.replays = [];
+		match.players = {};
+	} else {
+		await db.end();
+		return res.redirect(`/combine/${match_id}/${league}?error=unauthorized`);
+	}
+
+	const home_wins = match.home_wins;
+	const away_wins = match.away_wins;
+
+	if ( match.completed ) {
+		await db.end();
+		return res.redirect(`/combine/${match_id}/${league}?error=already-complete`);
+	}
+			
+	const players_query = `
+		SELECT 
+			p.id, p.rsc_id, p.team, p.start_mmr, p.end_mmr,
+			t.name,t.effective_mmr,t.wins,t.losses
+		FROM combine_match_players AS p
+		LEFT JOIN tiermaker AS t ON p.rsc_id = t.rsc_id AND t.season = ?
+		WHERE p.match_id = ?
+	`;
+	const [players_results] = await db.execute(players_query, [SEASON, match_id]);
+
+	if ( players_results && players_results.length ) {
+		for ( let i = 0; i < players_results.length; ++i ) {
+			const p = players_results[i];
+			match.players[p.rsc_id] = p;
+		}
+	}
+
+	let can_complete = false;
+
+	if ( 
+		req.session.is_admin || 
+		(req.session.is_combines_admin && league === 3) || 
+		(req.session.is_combines_admin_2s && league === 2) 
+	) {
+		can_complete = true;
+	} else {
+		if ( my_rsc_id ) {
+			if ( match.reported_rsc_id === my_rsc_id ) {
+				can_complete = true;
+			} else  if ( match.confirmed_rsc_id === my_rsc_id ) {
+				can_complete = true;
+			}
+		}
+	}
+
+	if ( ! can_complete ) {
+		await db.end();
+		return res.redirect(`/combine/${match_id}/${league}?error=unauthorized`);
+	}
+
+	if ( can_complete ) {
+		const report_query = `
+			UPDATE combine_matches 
+			SET completed = 1
+			WHERE id = ?
+		`;
+		await db.execute(report_query, [match_id]);
+
+		const delta = await update_mmrs(db, match, res.locals.combines.k_factor, league, SEASON);
+		await db.end();
+		await send_bot_message(
+			league,
+			actor,
+			'success',
+			'Finished Game',
+			`This match is over with a score of ${home_wins}-${away_wins}. You may now queue again.`,
+			match
+		);
+		return res.redirect(`/combine/${match_id}/${league}?finished`);
+	} 
+
+	await db.end();
+	await send_bot_message(
+		league,
+		actor,
+		'error',
+		'Game Complete',
+		'This game has already ended. The score cannot be reported again.',
+		match
+	);
+	res.redirect(`/combine/${match_id}/${league}?error=AlreadyReported`);
+});
+
+
 
 router.get(['/combine/:match_id', '/combine/:match_id/:league'], (req, res) => {
 	if ( ! req.session.user_id ) {
