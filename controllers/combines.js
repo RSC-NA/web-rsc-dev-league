@@ -28,7 +28,7 @@ function get_rand_word() {
 		'triton', 'vulcan', 'zippy', 'backfire', 'paladin', 'hotshot', 'gizmo',
 		'animus', 'centio', 'cyclone', 'endo', 'dominusgt', 'dingo', 'diestro',
 		'fennec', 'fox', 'imperator', 'jager', 'mantis', 'nimbus', 'zsr', 
-		'peregrine', 'twinzer', 'sentinal', 'samurai', 'tygris', 'werewolf',
+		'peregrine', 'twinzer', 'sentinel', 'samurai', 'tygris', 'werewolf',
 		'ecto', 'ford', 'mustang', 'nascar', 'toyota', 'chevy', 'camaro',
 		'subaru', 'wrx', 'sti', 'astonmartin', 'batmobile', 'tumbler',
 		'reaper', 'fiero', 'iesta', 'jeep', 'wrangler', 'cake', 'tehblister',
